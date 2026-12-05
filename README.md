@@ -1,75 +1,81 @@
 # SEM Power Flow Card
 
-A custom Home Assistant Lovelace card for visualizing household energy flows.
+A Home Assistant Lovelace card for visualizing household energy flows.
 
-## Project status
+## Development branch
 
-Early development. Version 0.3.0 introduces a new original isometric house illustration and a revised layout for the energy values. The visual direction is inspired by the Homey Energy 3D home presentation; its artwork and implementation are not copied.
+This branch, `feature/power-flow-card-base`, replaces the earlier prototype renderer with an adaptation of the working architecture from [LordGuenni/power-flow-card](https://github.com/LordGuenni/power-flow-card).
 
-## Current structure
+The aim is to retain the proven house composition, layered SVG rendering, animated power paths, descriptor layout, unit formatting, theme handling, and visual configuration form, then extend it for SEM.
 
-```text
-sem-power-flow-card/
-├── sem-power-flow-card.js
-├── package.json
-├── hacs.json
-└── src/
-    └── scene.js
-```
+## Current base features
 
-The layered SVG source is maintained in `src/scene.js`. The published `sem-power-flow-card.js` contains the bundled SVG so Home Assistant can load it as a single JavaScript resource.
+- Layered house illustration with solar panels, windows, battery, inverter, and car
+- Separate animated SVG power paths for solar, battery, grid import/export, and EV
+- Power-dependent animation speed and configurable threshold
+- Reversible grid and battery flow direction
+- Primary and secondary descriptors
+- Unit normalization and configurable value formatting
+- Home Assistant light/dark theme handling
+- Visual configuration form
 
-## Current card features
+## SEM entity mapping
 
-- Original isometric home illustration
-- Rooftop solar panels
-- Grid connection and meter
-- Exterior battery and inverter
-- EV and wallbox shown in the illustrated scene
-- Separate energy-flow paths for solar, grid, battery, home, and EV
-- Animated pulses with power-dependent animation speed
-- Solar, grid, battery, EV, and home descriptors
-- Home Assistant light/dark theme styling
-- Power entities reported in W or kW
+The card accepts the upstream `entities` configuration and the simpler SEM fields.
 
-## Planned features
-
-- Hide EV and wallbox graphics when no EV charger is configured
-- Day/night appearance using the Sun integration
-- Weather effects based on a configured weather entity's state
-- Window illumination at night
-- Visual configuration editor
-
-## Manual installation
-
-Copy **only** `sem-power-flow-card.js` to your Home Assistant `www` directory and register it as a JavaScript Module resource:
-
-- URL: `/local/sem-power-flow-card.js`
-- Resource type: `JavaScript Module`
-
-## Configuration
+### SEM fields
 
 ```yaml
 type: custom:sem-power-flow-card
 name: SEM Power Flow
+
 solar_entity: sensor.solar_power
 grid_entity: sensor.grid_power
+grid_import_when: positive
+
 battery_entity: sensor.battery_power
+battery_charging_when: positive
 battery_soc_entity: sensor.battery_soc
+
 ev_entity: sensor.ev_charging_power
 home_entity: sensor.home_power
-grid_import_when: positive
-battery_charging_when: positive
+
 threshold: 10
-show_values: true
+dynamic_speed_enabled: true
 ```
 
-The solar and EV values are treated as absolute power values. Grid and battery direction are determined by the sign settings above. Power entities with a `kW` unit are converted to W for display and animation.
+For `grid_import_when` and `battery_charging_when`, use `positive` or `negative` to describe which sign represents import/charging.
 
-## Design reference
+### Upstream-compatible entities format
 
-The composition is inspired by [Homey Energy](https://support.homey.app/hc/en-us/articles/19383696079132-Understanding-the-Homey-Energy-tab). SEM maintains its own implementation and original SVG artwork.
+```yaml
+type: custom:sem-power-flow-card
+entities:
+  solar_power: sensor.solar_power
+  grid_import_power: sensor.grid_import_power
+  grid_export_power: sensor.grid_export_power
+  ev_charge_power: sensor.ev_charging_power
+  battery_charge_power: sensor.battery_charge_power
+  battery_discharge_power: sensor.battery_discharge_power
+```
 
-## License
+## Manual development installation
 
-MIT. See [LICENSE](LICENSE).
+Copy `sem-power-flow-card.js` into Home Assistant's `www` directory and register it as a JavaScript Module resource:
+
+- URL: `/local/sem-power-flow-card.js`
+- Resource type: `JavaScript Module`
+
+This branch is for development and has not been released through HACS.
+
+## Planned SEM additions
+
+- Show the EV/car equipment only when an EV charger is configured
+- Day/night appearance using `sun.sun`
+- Weather animation based on the configured weather entity state
+- Window illumination at night
+- SEM-specific descriptor and entity defaults
+
+## Upstream attribution
+
+See [UPSTREAM_NOTICES.md](UPSTREAM_NOTICES.md) for source and artwork attribution and the licensing items that need to be verified before a public release.
