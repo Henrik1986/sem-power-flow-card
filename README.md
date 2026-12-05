@@ -4,7 +4,7 @@ A custom Home Assistant Lovelace card for visualizing household energy flows.
 
 ## Project status
 
-Early development. Version 0.2.0 introduces the illustrated, layered scene structure. The visual design is an original implementation guided by the composition and component layout of LordGuenni's Power Flow Card. Its source code and SVG artwork are not copied.
+Early development. Version 0.2.1 uses a standalone card file with an embedded, layered SVG scene. The visual design is an original implementation guided by the composition and component layout of LordGuenni's Power Flow Card. Its source code and SVG artwork are not copied.
 
 ## Current structure
 
@@ -17,11 +17,11 @@ sem-power-flow-card/
     └── scene.js
 ```
 
-The SVG scene uses independent groups for the house, roof, solar panels, windows, inverter, battery, car, grid connection, and energy paths. Flow paths have separate static tracks and animated pulse layers.
+The SVG source is maintained separately in `src/scene.js`, while the published card file contains the bundled SVG so Home Assistant can load it as a single JavaScript resource.
 
 ## Current card features
 
-- Layered isometric home illustration
+- Layered illustrated home scene
 - Solar panels, grid connection, inverter, battery, and parked EV
 - Separate energy-flow paths for solar, grid, battery, home, and EV
 - Animated pulses with power-dependent animation speed
@@ -37,13 +37,11 @@ The SVG scene uses independent groups for the house, roof, solar panels, windows
 - Window illumination at night
 - Visual configuration editor
 
-## Installation for development
+## Manual installation
 
-Copy the **entire repository contents**, including the `src` directory, into your Home Assistant `www/sem-power-flow-card/` directory.
+For a manual development installation, copy **only** `sem-power-flow-card.js` to your Home Assistant `www` directory and register it as a JavaScript Module resource:
 
-Add this dashboard resource:
-
-- URL: `/local/sem-power-flow-card/sem-power-flow-card.js`
+- URL: `/local/sem-power-flow-card.js`
 - Resource type: `JavaScript Module`
 
 ## Configuration
@@ -57,13 +55,8 @@ battery_entity: sensor.battery_power
 battery_soc_entity: sensor.battery_soc
 ev_entity: sensor.ev_charging_power
 home_entity: sensor.home_power
-
-# Set to "negative" if grid import is represented by a negative value.
 grid_import_when: positive
-
-# Set to "negative" if battery charging is represented by a negative value.
 battery_charging_when: positive
-
 threshold: 10
 show_values: true
 ```
