@@ -1,8 +1,8 @@
 MIT License
 
-Copyright (c) 2026 Henrik1986 for SEM-specific changes and original project material.
+Copyright (c) 2026 Henrik1986 for SEM-specific code and modifications.
 
-Upstream-derived portions and third-party artwork are subject to the notices in UPSTREAM_NOTICES.md.
+This notice covers only SEM-specific code and modifications. Upstream-derived portions and third-party artwork are identified in UPSTREAM_NOTICES.md and may be subject to separate rights and terms.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
