@@ -4,33 +4,47 @@ A custom Home Assistant Lovelace card for visualizing household energy flows.
 
 ## Project status
 
-Early development. Version 0.1.0 is a functional starting point, but it has not yet been validated in a live Home Assistant dashboard.
+Early development. Version 0.2.0 introduces the illustrated, layered scene structure. The visual design is an original implementation guided by the composition and component layout of LordGuenni's Power Flow Card. Its source code and SVG artwork are not copied.
 
-## Current features
+## Current structure
 
-- Solar production
-- Grid import and export
-- Battery charging and discharging
-- Battery state of charge
-- EV charging power
-- Animated energy-flow paths with power-dependent animation speed
-- Home Assistant theme variables
+```text
+sem-power-flow-card/
+├── sem-power-flow-card.js
+├── package.json
+├── hacs.json
+└── src/
+    └── scene.js
+```
+
+The SVG scene uses independent groups for the house, roof, solar panels, windows, inverter, battery, car, grid connection, and energy paths. Flow paths have separate static tracks and animated pulse layers.
+
+## Current card features
+
+- Layered isometric home illustration
+- Solar panels, grid connection, inverter, battery, and parked EV
+- Separate energy-flow paths for solar, grid, battery, home, and EV
+- Animated pulses with power-dependent animation speed
+- Solar, grid, battery, EV, and home descriptors
+- Home Assistant light/dark theme styling
 - Power entities reported in W or kW
 
 ## Planned features
 
+- Hide the EV charging equipment when no EV charger is configured
 - Day/night appearance using the Sun integration
-- Weather appearance based on a configured weather entity's state
-- Illuminated windows at night
+- Weather effects based on a configured weather entity's state
+- Window illumination at night
 - Visual configuration editor
 
-## Manual installation for development
+## Installation for development
 
-1. Copy `sem-power-flow-card.js` to your Home Assistant `www` directory.
-2. Add a dashboard resource:
-   - URL: `/local/sem-power-flow-card.js`
-   - Resource type: `JavaScript Module`
-3. Add the card to a dashboard using the YAML below.
+Copy the **entire repository contents**, including the `src` directory, into your Home Assistant `www/sem-power-flow-card/` directory.
+
+Add this dashboard resource:
+
+- URL: `/local/sem-power-flow-card/sem-power-flow-card.js`
+- Resource type: `JavaScript Module`
 
 ## Configuration
 
@@ -42,6 +56,7 @@ grid_entity: sensor.grid_power
 battery_entity: sensor.battery_power
 battery_soc_entity: sensor.battery_soc
 ev_entity: sensor.ev_charging_power
+home_entity: sensor.home_power
 
 # Set to "negative" if grid import is represented by a negative value.
 grid_import_when: positive
@@ -49,14 +64,15 @@ grid_import_when: positive
 # Set to "negative" if battery charging is represented by a negative value.
 battery_charging_when: positive
 
+threshold: 10
 show_values: true
 ```
 
 The solar and EV values are treated as absolute power values. Grid and battery direction are determined by the sign settings above. Power entities with a `kW` unit are converted to W for display and animation.
 
-## Design
+## Design reference
 
-The card uses an original SVG illustration and independently written code. Existing power-flow cards may be used as functional references, but their source code and graphic assets will not be copied.
+The card's composition and component arrangement are guided by [LordGuenni/power-flow-card](https://github.com/LordGuenni/power-flow-card). SEM maintains its own implementation and original SVG artwork.
 
 ## License
 
