@@ -1,11 +1,11 @@
 {
   "name": "sem-power-flow-card",
-  "version": "0.3.0",
-  "description": "SEM Power Flow custom card for Home Assistant",
+  "version": "0.4.0-dev.1",
+  "description": "SEM Home Assistant power flow card adapted from the Power Flow Card architecture",
   "type": "module",
   "main": "sem-power-flow-card.js",
   "scripts": {
-    "check": "node --check sem-power-flow-card.js && node --check src/scene.js"
+    "check": "node --check sem-power-flow-card.js"
   },
   "license": "MIT"
 }
