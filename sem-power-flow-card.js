@@ -277,11 +277,23 @@ class SemPowerFlowCard extends LitElement {
             dischargeValue = this.getNormalizedPower(dischargeEntityId);
           }
 
-          if (Math.abs(chargeValue) > threshold) {
-            value = Math.abs(chargeValue);
-            reverse = false;
+          if (isSingleSemBatteryEntity) {
+            if (chargeValue > threshold) {
+              value = chargeValue;
+              reverse = false;
+            } else if (dischargeValue > threshold) {
+              value = dischargeValue;
+              reverse = true;
+            } else {
+              value = 0;
+            }
+          } else if (Math.abs(chargeValue) > threshold) {
+            // Preserve the upstream behavior for separate charge sensors,
+            // including sensors that report charging as a negative value.
+            value = chargeValue;
+            reverse = chargeValue < 0;
           } else if (Math.abs(dischargeValue) > threshold) {
-            value = Math.abs(dischargeValue);
+            value = dischargeValue;
             reverse = true;
           } else {
             value = 0;
