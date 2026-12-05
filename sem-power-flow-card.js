@@ -172,11 +172,11 @@ class SemPowerFlowCard extends HTMLElement {
     const themeClass = this._hass?.themes?.darkMode === false ? "theme-light" : "theme-dark";
 
     const descriptors = [
-      this._descriptor(355, 1010, "Grid", gridDescription, c.grid_entity),
-      this._descriptor(760, 1130, "EV charger", powerLabel(ev), c.ev_entity),
-      this._descriptor(1090, 680, "Solar", powerLabel(solar), c.solar_entity),
-      this._descriptor(1400, 840, "Battery", batteryDescription, c.battery_entity),
-      this._descriptor(1850, 730, "Home", powerLabel(home), c.home_entity)
+      this._descriptor(355, 1043, "Grid", gridDescription, c.grid_entity),
+      this._descriptor(760, 657, "EV charger", powerLabel(ev), c.ev_entity),
+      this._descriptor(1090, 286, "Solar", powerLabel(solar), c.solar_entity),
+      this._descriptor(1400, 834, "Battery", batteryDescription, c.battery_entity),
+      this._descriptor(1850, 531, "Home", powerLabel(home), c.home_entity)
     ].join("");
 
     this.shadowRoot.innerHTML = `
@@ -282,14 +282,14 @@ class SemPowerFlowCard extends HTMLElement {
 
         .descriptor-value {
           fill: var(--primary-text-color);
-          font-size: 46px;
+          font-size: 72px;
           font-weight: 600;
           letter-spacing: -.5px;
         }
 
         .descriptor-label {
           fill: var(--secondary-text-color);
-          font-size: 28px;
+          font-size: 56px;
           font-weight: 500;
         }
 
