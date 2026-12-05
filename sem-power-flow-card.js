@@ -1,4 +1,6 @@
-const CARD_VERSION = "0.1.0";
+import { SEM_SCENE_SVG } from "./src/scene.js";
+
+const CARD_VERSION = "0.2.0";
 
 const DEFAULT_CONFIG = {
   type: "custom:sem-power-flow-card",
@@ -8,8 +10,10 @@ const DEFAULT_CONFIG = {
   battery_entity: "",
   battery_soc_entity: "",
   ev_entity: "",
+  home_entity: "",
   grid_import_when: "positive",
   battery_charging_when: "positive",
+  threshold: 10,
   show_values: true
 };
 
@@ -22,7 +26,7 @@ class SemPowerFlowCard extends HTMLElement {
   }
 
   setConfig(config) {
-    if (!config) {
+    if (!config || typeof config !== "object") {
       throw new Error("A card configuration is required.");
     }
 
@@ -40,7 +44,7 @@ class SemPowerFlowCard extends HTMLElement {
   }
 
   getCardSize() {
-    return 4;
+    return 5;
   }
 
   static getStubConfig() {
@@ -51,7 +55,8 @@ class SemPowerFlowCard extends HTMLElement {
       grid_entity: "sensor.grid_power",
       battery_entity: "sensor.battery_power",
       battery_soc_entity: "sensor.battery_soc",
-      ev_entity: "sensor.ev_charging_power"
+      ev_entity: "sensor.ev_charging_power",
+      home_entity: "sensor.home_power"
     };
   }
 
@@ -60,6 +65,7 @@ class SemPowerFlowCard extends HTMLElement {
 
     const entity = this._hass.states[entityId];
     const raw = entity.state;
+
     if (raw === "unknown" || raw === "unavailable") return 0;
 
     const value = Number(raw);
@@ -79,7 +85,40 @@ class SemPowerFlowCard extends HTMLElement {
 
   _animationDuration(value) {
     const kw = Math.max(0, Math.abs(value) / 1000);
-    return Math.max(0.65, Math.min(3.2, 3.2 / Math.sqrt(Math.max(kw, 0.08))));
+    return Math.max(0.7, Math.min(3.2, 3.2 / Math.sqrt(Math.max(kw, 0.08))));
+  }
+
+  _escape(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  _descriptor(x, yEnd, label, value, entityId) {
+    const safeLabel = this._escape(label);
+    const safeValue = this._escape(value);
+    const clickable = entityId ? "descriptor-clickable" : "";
+
+    return `
+      <g class="descriptor ${clickable}" data-entity="${entityId ? this._escape(entityId) : ""}">
+        <text class="descriptor-value" x="${x}" y="112" text-anchor="start">${safeValue}</text>
+        <text class="descriptor-label" x="${x}" y="153" text-anchor="start">${safeLabel}</text>
+        <path class="descriptor-leader" d="M${x - 8} 178 V${yEnd}"/>
+      </g>
+    `;
+  }
+
+  _setFlow(id, value, reverse, threshold) {
+    const path = this.shadowRoot.getElementById(id);
+    if (!path) return;
+
+    const active = Math.abs(value) > threshold;
+    path.classList.toggle("flow-active", active);
+    path.classList.toggle("flow-reverse", Boolean(reverse));
+    path.style.setProperty("--flow-duration", this._animationDuration(value) + "s");
   }
 
   _render() {
@@ -90,6 +129,7 @@ class SemPowerFlowCard extends HTMLElement {
     const gridRaw = this._getNumericState(c.grid_entity);
     const batteryRaw = this._getNumericState(c.battery_entity);
     const ev = Math.max(0, this._getNumericState(c.ev_entity));
+    const home = Math.max(0, this._getNumericState(c.home_entity));
     const soc = this._getNumericState(c.battery_soc_entity);
 
     const gridImport = c.grid_import_when === "negative"
@@ -106,139 +146,210 @@ class SemPowerFlowCard extends HTMLElement {
       ? Math.max(0, batteryRaw)
       : Math.max(0, -batteryRaw);
 
+    const batteryPower = batteryCharging || batteryDischarging;
+    const batteryReverse = batteryDischarging > 0;
+    const gridPower = gridImport || gridExport;
+    const gridReverse = gridExport > 0;
+    const threshold = Math.max(0, Number(c.threshold) || 10);
     const showValues = c.show_values !== false;
-    const flow = (active, reverse = false) =>
-      active > 1 ? `flow active${reverse ? " reverse" : ""}` : "flow";
-    const flowStyle = (value) => `--flow-duration:${this._animationDuration(value)}s`;
-
     const powerLabel = (value) => showValues ? this._formatPower(value) : "";
     const socLabel = c.battery_soc_entity && this._hass?.states?.[c.battery_soc_entity]
       ? Math.round(soc) + "%"
       : "";
+
+    const gridDescription = gridImport > threshold
+      ? "Import " + powerLabel(gridImport)
+      : gridExport > threshold
+        ? "Export " + powerLabel(gridExport)
+        : powerLabel(0);
+
+    const batteryDescription = batteryCharging > threshold
+      ? "Charging " + powerLabel(batteryCharging)
+      : batteryDischarging > threshold
+        ? "Discharging " + powerLabel(batteryDischarging)
+        : socLabel;
+
+    const themeClass = this._hass?.themes?.darkMode === false ? "theme-light" : "theme-dark";
+
+    const descriptors = [
+      this._descriptor(355, 1010, "Grid", gridDescription, c.grid_entity),
+      this._descriptor(760, 1130, "EV charger", powerLabel(ev), c.ev_entity),
+      this._descriptor(1090, 680, "Solar", powerLabel(solar), c.solar_entity),
+      this._descriptor(1400, 840, "Battery", batteryDescription, c.battery_entity),
+      this._descriptor(1850, 730, "Home", powerLabel(home), c.home_entity)
+    ].join("");
 
     this.shadowRoot.innerHTML = `
       <style>
         :host {
           display: block;
           color: var(--primary-text-color);
-          --sem-solar: #e6a23c;
-          --sem-grid: #4b9be8;
-          --sem-battery: #36a879;
-          --sem-ev: #9a7be8;
-          --sem-muted: var(--secondary-text-color, #8b8b8b);
+          --sem-solar: #f5c451;
+          --sem-grid: #56b5e8;
+          --sem-battery: #43b9a2;
+          --sem-home: #9aa8bf;
+          --sem-ev: #9b8bea;
         }
+
         ha-card {
-          box-sizing: border-box;
-          padding: 16px;
-          overflow: hidden;
-          background: var(--ha-card-background, var(--card-background-color, white));
+          overflow: visible;
           color: var(--primary-text-color);
+          background: var(--ha-card-background, var(--card-background-color, transparent));
         }
-        .heading {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          margin: 0 0 8px;
-          font-size: 16px;
+
+        .scene-wrapper {
+          position: relative;
+          width: 100%;
+          aspect-ratio: 1.5;
+          margin: 30px 0 -2%;
+          overflow: visible;
+        }
+
+        #sem-scene,
+        #descriptor-overlay {
+          position: absolute;
+          inset: 0;
+          display: block;
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+        }
+
+        #sem-scene {
+          isolation: isolate;
+        }
+
+        #sem-scene .sem-window {
+          fill: #f6dca3;
+          stroke: #192536;
+          stroke-width: 13;
+          opacity: .88;
+        }
+
+        #sem-scene .sem-window-small {
+          fill: #f6dca3;
+          stroke: #192536;
+          stroke-width: 9;
+          opacity: .75;
+        }
+
+        #sem-scene .energy-flow {
+          fill: none;
+          stroke-width: 22;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          stroke-dasharray: 2 65;
+          opacity: .12;
+        }
+
+        #sem-scene .solar-flow { stroke: var(--sem-solar); }
+        #sem-scene .grid-flow { stroke: var(--sem-grid); }
+        #sem-scene .battery-flow { stroke: var(--sem-battery); }
+        #sem-scene .home-flow { stroke: var(--sem-home); }
+        #sem-scene .ev-flow { stroke: var(--sem-ev); }
+
+        #sem-scene .energy-flow.flow-active {
+          opacity: 1;
+          filter: url(#sem-flow-glow);
+          animation: sem-energy-flow var(--flow-duration, 2s) linear infinite;
+        }
+
+        #sem-scene .energy-flow.flow-reverse {
+          animation-direction: reverse;
+        }
+
+        #descriptor-overlay {
+          pointer-events: none;
+        }
+
+        .descriptor {
+          pointer-events: none;
+        }
+
+        .descriptor-clickable {
+          pointer-events: auto;
+          cursor: pointer;
+        }
+
+        .descriptor-value {
+          fill: var(--primary-text-color);
+          font-size: 46px;
           font-weight: 600;
+          letter-spacing: -.5px;
         }
-        .version { color: var(--sem-muted); font-size: 10px; font-weight: 400; }
-        svg { display: block; width: 100%; height: auto; max-height: 390px; }
-        .node-title { fill: var(--primary-text-color); font-size: 11px; font-weight: 600; text-anchor: middle; }
-        .node-value { fill: var(--sem-muted); font-size: 10px; text-anchor: middle; }
-        .house-fill { fill: var(--ha-card-background, var(--card-background-color, #fff)); }
-        .house-stroke { stroke: var(--primary-text-color); stroke-width: 2.2; stroke-linejoin: round; fill: none; }
-        .window { fill: var(--secondary-background-color, #d9e3ea); stroke: var(--primary-text-color); stroke-width: 1.1; }
-        .roof-detail { fill: var(--secondary-background-color, #d9e3ea); stroke: var(--primary-text-color); stroke-width: 1.5; }
-        .node-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-        .solar-color { color: var(--sem-solar); }
-        .grid-color { color: var(--sem-grid); }
-        .battery-color { color: var(--sem-battery); }
-        .ev-color { color: var(--sem-ev); }
-        .flow { fill: none; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 3 12; opacity: .20; }
-        .flow.active { opacity: 1; animation: sem-flow var(--flow-duration, 2s) linear infinite; }
-        .flow.reverse { animation-direction: reverse; }
-        .solar-flow { stroke: var(--sem-solar); }
-        .grid-flow { stroke: var(--sem-grid); }
-        .battery-flow { stroke: var(--sem-battery); }
-        .ev-flow { stroke: var(--sem-ev); }
-        @keyframes sem-flow { to { stroke-dashoffset: -60; } }
+
+        .descriptor-label {
+          fill: var(--secondary-text-color);
+          font-size: 28px;
+          font-weight: 500;
+        }
+
+        .descriptor-leader {
+          fill: none;
+          stroke: var(--primary-text-color);
+          stroke-width: 3;
+          opacity: .38;
+        }
+
+        .theme-light #sem-scene #house path {
+          filter: brightness(1.7) saturate(.72);
+        }
+
+        .theme-light #sem-scene #roof path {
+          filter: brightness(1.65) saturate(.7);
+        }
+
+        .theme-light #sem-scene #solar path {
+          filter: brightness(1.18);
+        }
+
+        .theme-light #sem-scene .sem-window,
+        .theme-light #sem-scene .sem-window-small {
+          fill: #b6d2e8;
+        }
+
+        @keyframes sem-energy-flow {
+          from { stroke-dashoffset: 0; }
+          to { stroke-dashoffset: -134; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
-          .flow.active { animation: none; opacity: .9; }
+          #sem-scene .energy-flow.flow-active {
+            animation: none;
+            opacity: .8;
+          }
         }
       </style>
-      <ha-card>
-        <div class="heading">
-          <span>${this._escape(c.name || "SEM Power Flow")}</span>
-          <span class="version">v${CARD_VERSION}</span>
+
+      <ha-card class="${themeClass}" header="${this._escape(c.name || "SEM Power Flow")}">
+        <div class="scene-wrapper">
+          ${SEM_SCENE_SVG}
+          <svg id="descriptor-overlay" viewBox="0 0 2375 1584" preserveAspectRatio="xMidYMid meet" aria-label="Energy values">
+            ${descriptors}
+          </svg>
         </div>
-        <svg viewBox="0 0 420 300" role="img" aria-label="Energy flow diagram">
-          <!-- Solar node -->
-          <g class="solar-color">
-            <rect x="14" y="34" width="72" height="42" rx="8" fill="none" stroke="currentColor" stroke-width="2"/>
-            <path class="node-icon" d="M24 47h52M24 58h52M38 35l-5 40M60 35l5 40"/>
-            <text class="node-title" x="50" y="95">Solar</text>
-            <text class="node-value" x="50" y="109">${powerLabel(solar)}</text>
-          </g>
-
-          <!-- Grid node -->
-          <g class="grid-color">
-            <path class="node-icon" d="M352 35h42M358 35l15 47 15-47M363 52h20M367 66h12M373 35v47M356 82h34"/>
-            <text class="node-title" x="373" y="101">Grid</text>
-            <text class="node-value" x="373" y="115">${gridImport > 1 ? "Import " + powerLabel(gridImport) : gridExport > 1 ? "Export " + powerLabel(gridExport) : "0 W"}</text>
-          </g>
-
-          <!-- Battery node -->
-          <g class="battery-color">
-            <rect x="14" y="213" width="68" height="42" rx="7" fill="none" stroke="currentColor" stroke-width="2"/>
-            <rect x="82" y="226" width="5" height="16" rx="2" fill="currentColor"/>
-            <path class="node-icon" d="M49 220l-9 13h9l-5 14 15-19h-10z"/>
-            <text class="node-title" x="50" y="273">Battery ${socLabel}</text>
-            <text class="node-value" x="50" y="286">${batteryCharging > 1 ? "Charging " + powerLabel(batteryCharging) : batteryDischarging > 1 ? "Discharging " + powerLabel(batteryDischarging) : "Idle"}</text>
-          </g>
-
-          <!-- EV node -->
-          <g class="ev-color">
-            <path class="node-icon" d="M332 224l7-18h40l8 18M328 224h63v20h-63zM339 244v6m40-6v6M341 219h36"/>
-            <circle cx="341" cy="244" r="5" fill="var(--ha-card-background, var(--card-background-color, white))" stroke="currentColor" stroke-width="2"/>
-            <circle cx="378" cy="244" r="5" fill="var(--ha-card-background, var(--card-background-color, white))" stroke="currentColor" stroke-width="2"/>
-            <text class="node-title" x="360" y="273">EV</text>
-            <text class="node-value" x="360" y="286">${powerLabel(ev)}</text>
-          </g>
-
-          <!-- House illustration -->
-          <g>
-            <path class="house-fill" d="M128 144L210 88L292 144V258H128Z"/>
-            <path class="house-stroke" d="M120 148L210 84L300 148M133 143V258H287V143"/>
-            <path class="roof-detail" d="M170 112L210 84L250 112L245 139H175Z"/>
-            <path class="node-icon" d="M183 115l54 0m-48 9h42m-35-12v13m17-13v13m17-13v13"/>
-            <rect class="window" x="150" y="165" width="31" height="30" rx="2"/>
-            <path class="house-stroke" d="M165.5 165v30m-15.5-15h31"/>
-            <rect class="window" x="239" y="165" width="31" height="30" rx="2"/>
-            <path class="house-stroke" d="M254.5 165v30m-15.5-15h31"/>
-            <rect class="window" x="192" y="207" width="36" height="51" rx="2"/>
-            <path class="house-stroke" d="M210 207v51"/>
-            <text class="node-title" x="210" y="184">Home</text>
-          </g>
-
-          <!-- Animated energy paths -->
-          <path class="${flow(solar)} solar-flow" style="${flowStyle(solar)}" d="M86 56C120 56 135 100 165 125"/>
-          <path class="${flow(gridImport || gridExport, gridExport > 0)} grid-flow" style="${flowStyle(gridImport || gridExport)}" d="M352 82C322 92 306 113 280 139"/>
-          <path class="${flow(batteryCharging || batteryDischarging, batteryCharging > 0)} battery-flow" style="${flowStyle(batteryCharging || batteryDischarging)}" d="M82 234C116 234 125 219 147 207"/>
-          <path class="${flow(ev, true)} ev-flow" style="${flowStyle(ev)}" d="M332 232C302 232 295 220 278 207"/>
-        </svg>
       </ha-card>
     `;
-  }
 
-  _escape(value) {
-    return String(value)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#39;");
+    this._setFlow("flow-solar", solar, false, threshold);
+    this._setFlow("flow-grid", gridPower, gridReverse, threshold);
+    this._setFlow("flow-battery", batteryPower, batteryReverse, threshold);
+    this._setFlow("flow-home", home, false, threshold);
+    this._setFlow("flow-ev", ev, true, threshold);
+
+    this.shadowRoot.querySelectorAll("[data-entity]").forEach((element) => {
+      const entityId = element.getAttribute("data-entity");
+      if (!entityId) return;
+
+      element.addEventListener("click", () => {
+        this.dispatchEvent(new CustomEvent("hass-more-info", {
+          bubbles: true,
+          cancelable: false,
+          composed: true,
+          detail: { entityId }
+        }));
+      });
+    });
   }
 }
 
@@ -250,7 +361,8 @@ window.customCards = window.customCards || [];
 window.customCards.push({
   type: "sem-power-flow-card",
   name: "SEM Power Flow Card",
-  description: "Visualizes solar, grid, battery, and EV power flows."
+  preview: true,
+  description: "Visualizes household energy flows with an illustrated home."
 });
 
 console.info(
