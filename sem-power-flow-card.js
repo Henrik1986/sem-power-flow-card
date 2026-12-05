@@ -411,7 +411,7 @@ class SemPowerFlowCard extends LitElement {
         if (normalized[`${type}_descriptor_enabled`] === undefined) {
           normalized[`${type}_descriptor_enabled`] = true;
         }
-        if (!normalized[`${type}_descriptor_entity"]) {
+        if (!normalized[`${type}_descriptor_entity`]) {
           normalized[`${type}_descriptor_entity`] = normalized[entityKey];
         }
         if (!normalized[`${type}_descriptor_label`]) {
