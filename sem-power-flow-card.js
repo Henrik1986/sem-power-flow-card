@@ -233,13 +233,22 @@ class SemPowerFlowCard extends HTMLElement {
           opacity: .75;
         }
 
+        #sem-scene .energy-track {
+          fill: none;
+          stroke: #7f8997;
+          stroke-width: 22;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          opacity: .38;
+        }
+
         #sem-scene .energy-flow {
           fill: none;
           stroke-width: 22;
           stroke-linecap: round;
           stroke-linejoin: round;
           stroke-dasharray: 2 65;
-          opacity: .12;
+          opacity: 0;
         }
 
         #sem-scene .solar-flow { stroke: var(--sem-solar); }
