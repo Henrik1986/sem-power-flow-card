@@ -4,7 +4,7 @@ A custom Home Assistant Lovelace card for visualizing household energy flows.
 
 ## Project status
 
-Early development. Version 0.2.1 uses a standalone card file with an embedded, layered SVG scene. The visual design is an original implementation guided by the composition and component layout of LordGuenni's Power Flow Card. Its source code and SVG artwork are not copied.
+Early development. Version 0.3.0 introduces a new original isometric house illustration and a revised layout for the energy values. The visual direction is inspired by the Homey Energy 3D home presentation; its artwork and implementation are not copied.
 
 ## Current structure
 
@@ -17,12 +17,15 @@ sem-power-flow-card/
     └── scene.js
 ```
 
-The SVG source is maintained separately in `src/scene.js`, while the published card file contains the bundled SVG so Home Assistant can load it as a single JavaScript resource.
+The layered SVG source is maintained in `src/scene.js`. The published `sem-power-flow-card.js` contains the bundled SVG so Home Assistant can load it as a single JavaScript resource.
 
 ## Current card features
 
-- Layered illustrated home scene
-- Solar panels, grid connection, inverter, battery, and parked EV
+- Original isometric home illustration
+- Rooftop solar panels
+- Grid connection and meter
+- Exterior battery and inverter
+- EV and wallbox shown in the illustrated scene
 - Separate energy-flow paths for solar, grid, battery, home, and EV
 - Animated pulses with power-dependent animation speed
 - Solar, grid, battery, EV, and home descriptors
@@ -31,7 +34,7 @@ The SVG source is maintained separately in `src/scene.js`, while the published c
 
 ## Planned features
 
-- Hide the EV charging equipment when no EV charger is configured
+- Hide EV and wallbox graphics when no EV charger is configured
 - Day/night appearance using the Sun integration
 - Weather effects based on a configured weather entity's state
 - Window illumination at night
@@ -39,7 +42,7 @@ The SVG source is maintained separately in `src/scene.js`, while the published c
 
 ## Manual installation
 
-For a manual development installation, copy **only** `sem-power-flow-card.js` to your Home Assistant `www` directory and register it as a JavaScript Module resource:
+Copy **only** `sem-power-flow-card.js` to your Home Assistant `www` directory and register it as a JavaScript Module resource:
 
 - URL: `/local/sem-power-flow-card.js`
 - Resource type: `JavaScript Module`
@@ -65,7 +68,7 @@ The solar and EV values are treated as absolute power values. Grid and battery d
 
 ## Design reference
 
-The card's composition and component arrangement are guided by [LordGuenni/power-flow-card](https://github.com/LordGuenni/power-flow-card). SEM maintains its own implementation and original SVG artwork.
+The composition is inspired by [Homey Energy](https://support.homey.app/hc/en-us/articles/19383696079132-Understanding-the-Homey-Energy-tab). SEM maintains its own implementation and original SVG artwork.
 
 ## License
 
