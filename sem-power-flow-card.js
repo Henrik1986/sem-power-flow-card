@@ -220,17 +220,25 @@ class SemPowerFlowCard extends HTMLElement {
         }
 
         #sem-scene .sem-window {
-          fill: #f6dca3;
-          stroke: #192536;
-          stroke-width: 13;
-          opacity: .88;
+          fill: #d7e5ed;
+          stroke: #42566c;
+          stroke-width: 10;
+          opacity: .96;
+        }
+
+        #sem-scene .sem-window-frame {
+          fill: none;
+          stroke: #53677d;
+          stroke-width: 7;
+          stroke-linecap: round;
+          stroke-linejoin: round;
         }
 
         #sem-scene .sem-window-small {
-          fill: #f6dca3;
-          stroke: #192536;
-          stroke-width: 9;
-          opacity: .75;
+          fill: #d7e5ed;
+          stroke: #42566c;
+          stroke-width: 8;
+          opacity: .92;
         }
 
         #sem-scene .energy-track {
@@ -314,7 +322,7 @@ class SemPowerFlowCard extends HTMLElement {
 
         .theme-light #sem-scene .sem-window,
         .theme-light #sem-scene .sem-window-small {
-          fill: #b6d2e8;
+          fill: #d9e8ef;
         }
 
         @keyframes sem-energy-flow {
