@@ -61,14 +61,6 @@ class SemPowerFlowCard extends LitElement {
         container: "ev",
       },
       {
-        id: "grid-import",
-        type: "grid-import",
-        entity_key: "grid_import_power",
-        reverse: true,
-        container: "primary",
-        pathKey: "primary",
-      },
-      {
         id: "grid-export",
         type: "grid-export",
         entity_key: "grid_export_power",
