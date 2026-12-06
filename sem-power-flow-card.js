@@ -675,9 +675,6 @@ class SemPowerFlowCard extends LitElement {
         container-type: size;
         pointer-events: none;
       }
-      .no-title #svg-overlay {
-        margin-top: 0;
-      }
       #svg-overlay > div:not(.descriptor) {
         position: absolute;
         top: 0;
