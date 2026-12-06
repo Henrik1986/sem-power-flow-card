@@ -455,6 +455,7 @@ class SemPowerFlowCard extends LitElement {
 
     return {
       schema: [
+        { name: "show_title", selector: { boolean: {} }, default: true },
         { name: "name", selector: { text: {} } },
         { name: "threshold", type: "float" },
         { name: "invert_battery_flow", selector: { boolean: {} } },
@@ -553,6 +554,7 @@ class SemPowerFlowCard extends LitElement {
       
       computeLabel: (schema) => {
         const staticMap = {
+          show_title: "Show card title",
           name: "Card title",
           solar_entity: "SEM solar power entity",
           grid_entity: "SEM net grid power entity",
@@ -668,10 +670,13 @@ class SemPowerFlowCard extends LitElement {
         left: 0; 
         aspect-ratio: 1.5; 
         height: auto;
-        margin-top: 48px; /* Increased from 32px for more title breathing room */
+        margin-top: 48px; /* Space below the card title */
         margin-bottom: -7%; 
         container-type: size;
         pointer-events: none;
+      }
+      .no-title #svg-overlay {
+        margin-top: 0;
       }
       #svg-overlay > div:not(.descriptor) {
         position: absolute;
@@ -1054,8 +1059,11 @@ class SemPowerFlowCard extends LitElement {
     }
 
     const colorStyle = this.getColorStyleVars();
+    const showTitle = this.config.show_title !== false;
+    const cardClass = `${themeClass}${showTitle ? "" : " no-title"}`;
+    const cardHeader = showTitle ? (this.config.name || "Power Flow Diagram") : "";
     return html`
-      <ha-card class="${themeClass}" header="${this.config.name || "Power Flow Diagram"}" style="${colorStyle}">
+      <ha-card class="${cardClass}" header="${cardHeader}" style="${colorStyle}">
         <div id="svg-overlay">
           <div id="svg-container-bg"></div>
           <div id="svg-container-solar"></div>
