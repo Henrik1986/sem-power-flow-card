@@ -728,6 +728,10 @@ class SemPowerFlowCard extends LitElement {
         pointer-events: none;
       }
 
+      .no-title #descriptor-overlay {
+        transform: translateY(30px);
+      }
+
       .descriptor-line {
         stroke: var(--primary-text-color, #ffffff);
         stroke-width: 2;
