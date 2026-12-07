@@ -3,5 +3,5 @@
   "render_readme": true,
   "homeassistant": "2025.10.0",
   "content_in_root": true,
-  "filename": "sem-power-flow-card.js"
+  "filename": "power-flow-card.js"
 }
