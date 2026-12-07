@@ -1,9 +1,9 @@
 {
-  "name": "power-flow-card",
+  "name": "sem-power-flow-card",
   "version": "1.0.0",
   "description": "Power Flow visualisation card for Home Assistant Lovelace",
   "type": "module",
-  "main": "power-flow-card.js",
+  "main": "sem-power-flow-card.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/LordGuenni/power-flow-card"
