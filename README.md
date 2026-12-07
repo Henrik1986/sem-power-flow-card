@@ -1,4 +1,4 @@
-# Power Flow Card for Home Assistant
+# SEM Power Flow Card for Home Assistant
 
 ![Power Flow Animation](preview.gif)
 
@@ -68,7 +68,7 @@ Provides a clean, animated interface that makes it easy to understand how power 
 The **only required** field is `entities`. All other options have sensible defaults:
 
 ```yaml
-type: custom:power-flow-card
+type: custom:sem-power-flow-card
 entities:
   solar_power: sensor.solar_power
   grid_import_power: sensor.grid_import
@@ -83,7 +83,7 @@ This will give you:
 ### Complete Example
 
 ```yaml
-type: custom:power-flow-card
+type: custom:sem-power-flow-card
 name: Home Energy Flow
 threshold: 10
 invert_battery_flow: false
