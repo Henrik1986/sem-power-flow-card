@@ -544,6 +544,14 @@ class PowerFlowCard extends LitElement {
         height: 100%;
         pointer-events: none;
       }
+
+      #svg-container-solar,
+      #svg-container-battery,
+      #svg-container-ev,
+      #svg-container-primary,
+      #svg-container-out {
+        transform: translateY(45px);
+      }
       #svg-container-bg svg {
         opacity: 0.5;
       }
