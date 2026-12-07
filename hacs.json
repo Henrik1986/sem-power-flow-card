@@ -1,7 +1,7 @@
 {
-  "name": "Power Flow Card",
+  "name": "SEM Power Flow Card",
   "render_readme": true,
   "homeassistant": "2025.10.0",
   "content_in_root": true,
-  "filename": "power-flow-card.js"
+  "filename": "sem-power-flow-card.js"
 }
