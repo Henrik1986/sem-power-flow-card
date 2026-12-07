@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Power Flow visualisation card for Home Assistant Lovelace",
   "type": "module",
-  "main": "sem-power-flow-card.js",
+  "main": "power-flow-card.js",
   "repository": {
     "type": "git",
     "url": "https://github.com/LordGuenni/power-flow-card"
