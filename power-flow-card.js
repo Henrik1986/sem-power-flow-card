@@ -518,6 +518,7 @@ class PowerFlowCard extends LitElement {
   }
 
   static get styles() {
+
     return css`
       :host {
         display: block;
@@ -545,12 +546,24 @@ class PowerFlowCard extends LitElement {
         pointer-events: none;
       }
 
-      #svg-container-solar,
-      #svg-container-battery,
-      #svg-container-ev,
-      #svg-container-primary,
+      #svg-container-solar {
+        transform: translateY(9.2%);
+      }
+
+      #svg-container-battery {
+        transform: translateY(9.2%);
+      }
+
+      #svg-container-ev {
+        transform: translateY(9.2%);
+      }
+
+      #svg-container-primary {
+        transform: translateY(9.2%); 
+      }
+
       #svg-container-out {
-        transform: translateY(45px);
+        transform: translateY(9.2%);
       }
       #svg-container-bg svg {
         opacity: 0.5;
