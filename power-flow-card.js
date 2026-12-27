@@ -951,7 +951,12 @@ class PowerFlowCard extends LitElement {
             ${this.renderDescriptor("solar")}
             ${this.renderDescriptor("grid")}
             ${this.renderDescriptor("battery")}
-            ${this.renderDescriptor("ev")}
+            ${
+              this._hass?.states?.["input_boolean.sem_ev_wallbox_single"]?.state === "on" ||
+              this._hass?.states?.["input_boolean.sem_ev_wallbox_multi"]?.state === "on"
+                ? this.renderDescriptor("ev")
+                : ""
+            }
             ${this.renderDescriptor("home")}
           </svg>
         </div>
